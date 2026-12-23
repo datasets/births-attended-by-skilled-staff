@@ -1,0 +1,572 @@
+{
+  "name": "births-attended-by-skilled-staff",
+  "title": "Births Attended by Skilled Health Staff by Country",
+  "description": "In 1993 about one in three births in India had a trained attendant; by 2021 it was nine in ten. Share of births attended by a doctor, nurse, midwife or other trained health worker in 206 countries since the 1980s, and share of women with a check-up in pregnancy.",
+  "keywords": [
+    "births attended by skilled health staff",
+    "skilled birth attendance by country",
+    "births attended by doctor nurse or midwife",
+    "skilled birth attendants india",
+    "antenatal care coverage by country",
+    "maternal health statistics",
+    "midwives and childbirth data",
+    "sdg 3.1.2"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0 International",
+      "path": "https://datacatalog.worldbank.org/public-licenses#cc-by"
+    }
+  ],
+  "sources": [
+    {
+      "title": "World Bank, World Development Indicators: Births attended by skilled health staff, and pregnant women receiving prenatal care",
+      "path": "https://data.worldbank.org/indicator/SH.STA.BRTC.ZS"
+    },
+    {
+      "title": "UNICEF and WHO joint database on births attended by skilled health personnel (producer of the figures)",
+      "path": "https://data.unicef.org"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "maxLagDays": 1100,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "births-attended": {
+          "key": [
+            "code",
+            "year"
+          ],
+          "dateField": "year",
+          "minRows": 3000
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "births-attended",
+      "path": "data/births-attended.csv",
+      "title": "Births with a trained attendant and check-ups in pregnancy, by country and year",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "code",
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "code",
+            "type": "string",
+            "description": "Three-letter code: ISO 3166 for countries and territories, World Bank codes for the world, regions and income groups."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Name of the country, territory or group, as the World Bank writes it."
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "description": "Country (including territories), Region, Income group or World. Filter on this before ranking rows.",
+            "constraints": {
+              "enum": [
+                "World",
+                "Region",
+                "Income group",
+                "Country"
+              ]
+            }
+          },
+          {
+            "name": "region",
+            "type": "string",
+            "description": "World Bank region of the country. Blank for groups."
+          },
+          {
+            "name": "income_group",
+            "type": "string",
+            "description": "World Bank income group of the country today, not in the year of the row. Blank for groups."
+          },
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Year of the figure. For surveys, the year of the survey, which asks about births up to five years earlier."
+          },
+          {
+            "name": "skilled_attendant_percent",
+            "type": "number",
+            "description": "Births attended by a trained health worker (usually a doctor, nurse or midwife), as a percentage of live births. Blank where only the check-up figure exists for that year.",
+            "constraints": {
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "antenatal_visit_percent",
+            "type": "number",
+            "description": "Pregnant women seen at least once during pregnancy by a trained health worker, for reasons related to the pregnancy, as a percentage. Blank where there is no figure for that year.",
+            "constraints": {
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "india-births-attended",
+      "title": "India went from 34% of births with a trained attendant in 1993 to 89% in 2021",
+      "description": "Each dot is a year with a figure, usually from a survey; the lines only join them. The latest figures shown are from 2019 to 2022.",
+      "resources": [
+        "births-attended"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 380,
+        "transform": [
+          {
+            "filter": {
+              "field": "name",
+              "oneOf": [
+                "India",
+                "Nepal",
+                "Nigeria",
+                "World"
+              ]
+            }
+          },
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "datum.skilled_attendant_percent == null || datum.skilled_attendant_percent === '' ? null : toNumber(datum.skilled_attendant_percent)",
+            "as": "pct"
+          },
+          {
+            "filter": "datum.pct != null"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "yr",
+                "as": "last"
+              },
+              {
+                "op": "min",
+                "field": "yr",
+                "as": "first"
+              }
+            ],
+            "groupby": [
+              "name"
+            ]
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "quantitative",
+            "axis": {
+              "title": "Year",
+              "format": "d",
+              "values": [
+                1990,
+                1995,
+                2000,
+                2005,
+                2010,
+                2015,
+                2020
+              ],
+              "grid": false
+            },
+            "scale": {
+              "domain": [
+                1989,
+                2032
+              ],
+              "nice": false,
+              "zero": false
+            }
+          },
+          "y": {
+            "field": "pct",
+            "type": "quantitative",
+            "axis": {
+              "title": "Births with a trained attendant (% of births)",
+              "tickCount": 5
+            },
+            "scale": {
+              "domain": [
+                0,
+                100
+              ]
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "line"
+            },
+            "encoding": {
+              "detail": {
+                "field": "name"
+              },
+              "color": {
+                "condition": {
+                  "test": "datum.name == 'India'",
+                  "value": "#111827"
+                },
+                "value": "#8b929d"
+              },
+              "strokeWidth": {
+                "condition": {
+                  "test": "datum.name == 'India'",
+                  "value": 3
+                },
+                "value": 1.8
+              }
+            }
+          },
+          {
+            "mark": {
+              "type": "point",
+              "filled": true,
+              "opacity": 1
+            },
+            "encoding": {
+              "color": {
+                "condition": {
+                  "test": "datum.name == 'India'",
+                  "value": "#111827"
+                },
+                "value": "#8b929d"
+              },
+              "size": {
+                "condition": {
+                  "test": "datum.name == 'India'",
+                  "value": 45
+                },
+                "value": 28
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == datum.last && datum.name == 'India'"
+              },
+              {
+                "calculate": "datum.name + ' ' + round(datum.pct) + '%'",
+                "as": "label"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 8,
+              "dy": -3,
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827"
+            },
+            "encoding": {
+              "text": {
+                "field": "label"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == datum.last && datum.name == 'World'"
+              },
+              {
+                "calculate": "datum.name + ' ' + round(datum.pct) + '%'",
+                "as": "label"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 8,
+              "dy": 4,
+              "fontSize": 13,
+              "fontWeight": 400,
+              "color": "#6b7280"
+            },
+            "encoding": {
+              "text": {
+                "field": "label"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == datum.last && datum.name == 'Nepal'"
+              },
+              {
+                "calculate": "datum.name + ' ' + round(datum.pct) + '%'",
+                "as": "label"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 8,
+              "dy": 6,
+              "fontSize": 13,
+              "fontWeight": 400,
+              "color": "#6b7280"
+            },
+            "encoding": {
+              "text": {
+                "field": "label"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == datum.last && datum.name == 'Nigeria'"
+              },
+              {
+                "calculate": "datum.name + ' ' + round(datum.pct) + '%'",
+                "as": "label"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 8,
+              "dy": 0,
+              "fontSize": 13,
+              "fontWeight": 400,
+              "color": "#6b7280"
+            },
+            "encoding": {
+              "text": {
+                "field": "label"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == datum.first && datum.name == 'India'"
+              },
+              {
+                "calculate": "round(datum.pct) + '%'",
+                "as": "label"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "center",
+              "dx": 0,
+              "dy": 17,
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827"
+            },
+            "encoding": {
+              "text": {
+                "field": "label"
+              }
+            }
+          },
+          {
+            "mark": {
+              "type": "point",
+              "opacity": 0,
+              "size": 250
+            },
+            "encoding": {
+              "tooltip": [
+                {
+                  "field": "name",
+                  "title": "Place"
+                },
+                {
+                  "field": "yr",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "pct",
+                  "title": "Births with a trained attendant (%)",
+                  "format": ".1f"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "lowest-share",
+      "title": "In Somalia 32% of births had a trained attendant, the lowest of any country's recent figure",
+      "description": "The ten lowest among countries with a figure since 2017. The year of each country's latest figure is in brackets.",
+      "resources": [
+        "births-attended"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "filter": "datum.type == 'Country'"
+          },
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "datum.skilled_attendant_percent == null || datum.skilled_attendant_percent === '' ? null : toNumber(datum.skilled_attendant_percent)",
+            "as": "pct"
+          },
+          {
+            "filter": "datum.pct != null"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "yr",
+                "as": "last"
+              }
+            ],
+            "groupby": [
+              "code"
+            ]
+          },
+          {
+            "filter": "datum.yr == datum.last && datum.yr >= 2017"
+          },
+          {
+            "window": [
+              {
+                "op": "row_number",
+                "as": "rank"
+              }
+            ],
+            "sort": [
+              {
+                "field": "pct",
+                "order": "ascending"
+              }
+            ]
+          },
+          {
+            "filter": "datum.rank <= 10"
+          },
+          {
+            "calculate": "replace(datum.name, ', Fed. Rep.', '')",
+            "as": "country"
+          },
+          {
+            "calculate": "datum.country + ' (' + datum.yr + ')'",
+            "as": "place"
+          },
+          {
+            "calculate": "round(datum.pct) + '%'",
+            "as": "label"
+          }
+        ],
+        "encoding": {
+          "y": {
+            "field": "place",
+            "type": "nominal",
+            "sort": {
+              "field": "pct",
+              "op": "max",
+              "order": "ascending"
+            },
+            "axis": {
+              "title": null,
+              "labelFontSize": 12,
+              "labelLimit": 220,
+              "ticks": false,
+              "domain": false
+            }
+          },
+          "x": {
+            "field": "pct",
+            "type": "quantitative",
+            "axis": {
+              "title": "% of births",
+              "tickCount": 5
+            },
+            "scale": {
+              "domain": [
+                0,
+                100
+              ]
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "bar"
+            },
+            "encoding": {
+              "color": {
+                "condition": {
+                  "test": "datum.rank == 1",
+                  "value": "#111827"
+                },
+                "value": "#8b929d"
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "title": "Country"
+                },
+                {
+                  "field": "yr",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "pct",
+                  "title": "Births with a trained attendant (%)",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 5,
+              "fontSize": 12,
+              "color": "#111827"
+            },
+            "encoding": {
+              "text": {
+                "field": "label"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
