@@ -1,7 +1,7 @@
 {
   "name": "births-attended-by-skilled-staff",
   "title": "Births Attended by Skilled Health Staff by Country",
-  "description": "In 1993 about one in three births in India had a trained attendant; by 2021 it was nine in ten. Share of births attended by a doctor, nurse, midwife or other trained health worker in 206 countries since the 1980s, and share of women with a check-up in pregnancy.",
+  "description": "In 1993 about one in three births in India had a trained attendant; by 2021 it was nine in ten. Share of births attended by a doctor, nurse, midwife or other trained health worker in 206 countries and territories since the 1980s, and share of women with a check-up in pregnancy.",
   "keywords": [
     "births attended by skilled health staff",
     "skilled birth attendance by country",
@@ -64,7 +64,7 @@
           {
             "name": "code",
             "type": "string",
-            "description": "Three-letter code: ISO 3166 for countries and territories, World Bank codes for the world, regions and income groups."
+            "description": "Three-letter code: ISO 3166 for countries and territories, World Bank codes for the world, regions, income groups and Kosovo (XKX)."
           },
           {
             "name": "name",
@@ -87,7 +87,7 @@
           {
             "name": "region",
             "type": "string",
-            "description": "World Bank region of the country. Blank for groups."
+            "description": "World Bank region of the country. South Asia excludes Afghanistan and Pakistan, which the World Bank groups with the Middle East and North Africa. Blank for groups."
           },
           {
             "name": "income_group",
