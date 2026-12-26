@@ -4,7 +4,7 @@ In 1993 about one in three births in India was attended by a trained health work
 
 - **Bhutan, Nepal and Rwanda rose even further than India.** Bhutan went from 12% in 1994 to 99% in 2021, Nepal from 7% in 1991 to 77% in 2019, and Rwanda from 26% in 1992 to 94% in 2020.
 - **South Asia has pulled well ahead of sub-Saharan Africa.** Both were at about 40% in 2000. By 2019 South Asia had reached 86% and sub-Saharan Africa 64%. The World Bank's South Asia leaves out Pakistan and Afghanistan, which it groups with the Middle East and North Africa.
-- **In Nigeria many women see a health worker in pregnancy but not at the birth.** In 2018, 67% had at least one check-up and 43% had a trained attendant when they gave birth. By 2022 the second figure was 51%.
+- **In Nigeria many women see a health worker in pregnancy but not at the birth.** In 2018, 67% had at least one check-up and 43% had a trained attendant when they gave birth. The World Bank's next figure is 51%, for 2022, but Nigeria's own [health survey of 2023–24](https://www.dhsprogram.com/pubs/pdf/PR157/PR157.pdf) found 46%.
 - **Madagascar's share is lower than it was a generation ago**: 57% in 1992 and 46% in 2021.
 
 ## Data
